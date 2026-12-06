@@ -38,7 +38,7 @@ A Subject represents the academic subject itself, not a particular course or sem
 
 ## 4. Create Subject Offerings
 
-Create a Subject Offering using the `subject-offerings` post type.
+Create Subject Offering records using the `subject-offerings` post type.
 
 Each Subject Offering connects:
 
@@ -62,7 +62,7 @@ Subject Offerings are relationship records used to establish academic context.
 
 They are not intended to appear as separate academic subjects in the student-facing interface.
 
-The Semester value on a Subject Offering is the source of truth for that offering.
+The Semester value on each Subject Offering is the source of truth for that offering.
 
 ## 5. Add Study Materials
 
@@ -71,7 +71,7 @@ Create resources using the `study-materials` post type.
 Configure the resource details:
 
 - **Subject:** Select the relevant Subject.
-- **Subject Offering:** Select the applicable Subject Offering.
+- **Subject Offering:** Select one or more applicable Subject Offering records.
 - **Resource Category:** Choose Theory, Lab, or Skill.
 - **Resource Type:** Select the relevant type for the chosen category.
 - **Unit / Lesson:** Enter the relevant unit, lesson, or experiment.
@@ -83,11 +83,14 @@ Configure the resource details:
 
 The available resource-type fields depend on the selected Resource Category.
 
-### Relationship rule
+### Relationship rules
 
-The selected Subject and Subject Offering must refer to the same academic subject.
+- The directly selected Subject identifies the academic subject.
+- Every selected Subject Offering must reference the same Subject selected on the resource.
+- Each selected Subject Offering provides its own Course Group and Semester context.
+- Select multiple offerings only when the resource is genuinely applicable to every selected academic context.
 
-The Subject Offering provides the Course Group and Semester context.
+The `subject_offering` field supports multiple selections in the ACF configuration.
 
 ## 6. Add Question Papers
 
@@ -96,14 +99,16 @@ Create question papers using the `question-papers` post type.
 Configure:
 
 - **Subject:** Select the relevant Subject.
-- **Subject Offering:** Select the applicable Subject Offering.
+- **Subject Offering:** Select one or more applicable Subject Offering records.
 - **Exam Type:** Choose Mid-Semester or Semester-End.
 - **Question Paper PDF:** Upload the question paper.
 - **Academic Year:** Enter the applicable academic year.
 
-The Subject and Subject Offering must be consistent.
+The `subject_offering` field supports multiple selections in the ACF configuration.
 
-The Semester is obtained from the linked Subject Offering rather than a separate Semester field on the Question Paper.
+Every selected Subject Offering must reference the same Subject selected directly on the Question Paper.
+
+Course Group and Semester context are obtained from the linked Subject Offering records rather than from a separate Semester field on the Question Paper.
 
 ## 7. Student-Facing Content
 
@@ -119,11 +124,12 @@ Follow these guidelines when managing academic content:
 
 1. Create a Subject only once when it represents the same academic subject.
 2. Create a separate Subject Offering for each distinct Course Group and Semester combination.
-3. Link each resource to both its Subject and Subject Offering.
-4. Ensure the Subject selected on a resource matches the Subject connected to its Subject Offering.
-5. Use the Subject Offering as the source of Semester information.
+3. Link each resource to its Subject and one or more applicable Subject Offerings.
+4. Ensure every selected Subject Offering references the same Subject selected directly on the resource.
+5. Use Subject Offering records as the source of Course Group and Semester information.
 6. Avoid creating duplicate Subjects to represent different academic placements.
-7. Review academic relationships before publishing resources.
+7. Select multiple offerings only when the resource genuinely applies to all selected academic contexts.
+8. Review academic relationships before publishing resources.
 
 ## 9. Important Implementation Notes
 
@@ -136,5 +142,13 @@ Follow these guidelines when managing academic content:
 - CPT UI provides the custom post types and taxonomy registration.
 - The VaraStudy Vault theme handles the student-facing presentation.
 - The Access Control plugin provides contributor restrictions and content review workflows.
+
+### Access Control compatibility
+
+VaraStudy Vault Access Control version 1.1.0 does not yet fully enforce contributor scope using the current Subject Offering academic model.
+
+Its existing scope logic still contains assumptions from the earlier Semester-based structure. Therefore, the existence of Subject Offering relationships in ACF does not mean contributor permissions are fully validated against those relationships.
+
+Subject Offering compatibility is planned for a future plugin update. Until that work is implemented and tested, do not assume the plugin fully enforces the current academic model for contributor access.
 
 For exact field names, field types, and relationship settings, refer to [ACF Field Configuration](../configuration/acf-field-configuration.md) and [CPT UI Configuration](../configuration/cpt-ui-configuration.md).
