@@ -1,3 +1,4 @@
+
 # VaraStudy Platform Architecture
 
 ## 1. Purpose
@@ -63,6 +64,8 @@ It manages fields such as:
 - Study Material details.
 - Question Paper details.
 
+Study Materials and Question Papers maintain both a direct Subject relationship and a multiple-selection Subject Offering relationship.
+
 ACF is a separate WordPress plugin and is not bundled into the theme.
 
 ### 3.4 VaraStudy Vault Theme
@@ -96,9 +99,21 @@ Its responsibilities include:
 - Providing an administrative Review Queue.
 - Allowing administrators to approve submissions.
 - Allowing administrators to request changes.
-- Applying server-side permission checks, including REST API access checks.
+- Applying server-side permission checks, including supported REST API access checks.
 
 The plugin is designed to work independently of the VaraStudy Vault theme.
+
+**Current compatibility limitation:**
+
+Version 1.1.0 still contains assumptions from the earlier Subject and Semester-based academic structure.
+
+Although the plugin provides contributor restrictions and server-side authorization checks, its contributor scope enforcement has not yet been fully migrated to the current Subject Offering model.
+
+In particular, complete validation of multiple Subject Offering selections and consistency between a resource's direct Subject and its selected offerings is planned for a future plugin update.
+
+The existing plugin functionality must not be interpreted as complete enforcement of every relationship in the current academic data model.
+
+The current plugin provides an administrator-based review workflow. A separate Reviewer role is not available in version 1.1.0.
 
 Repository:
 
@@ -144,6 +159,10 @@ Subject Offerings connect reusable Subject records to specific Course Groups and
 
 Study Materials and Question Papers maintain both Subject and Subject Offering relationships.
 
+Their Subject Offering fields allow multiple selections, so a resource can be associated with more than one applicable academic offering.
+
+The direct Subject selected on a resource must match the Subject referenced by every selected Subject Offering.
+
 The VaraStudy Vault theme uses these relationships to present academic content in the appropriate context.
 
 For the detailed entity relationships and ACF fields, refer to:
@@ -158,7 +177,7 @@ The current workflow is:
 
 1. An administrator configures the academic structure.
 2. An administrator assigns contributors to permitted academic scopes.
-3. Contributors create or submit content within their permitted scope.
+3. Contributors create or submit content within the restrictions enforced by the current plugin implementation.
 4. Submitted content enters the administrative Review Queue.
 5. The administrator reviews the submission.
 6. The administrator can approve the submission or request changes.
@@ -168,6 +187,8 @@ The current workflow is:
 The current plugin does not provide a separate Reviewer role. Review permissions are handled by administrators.
 
 A dedicated Reviewer role with assigned Course Group restrictions is planned for a future plugin update.
+
+**Access-control qualification:** The current plugin version provides contributor restrictions and server-side checks, but full enforcement against the current Subject Offering model remains planned work. The academic relationship model and the plugin's current scope-validation implementation must be treated as separate until the compatibility update is completed.
 
 ## 7. Component Independence
 
@@ -193,6 +214,8 @@ Although the theme and plugin have different responsibilities, both operate on t
 
 CPT UI and ACF provide the content types, taxonomy and custom fields used by the platform.
 
+The plugin's current compatibility limitation does not change its independence from the theme.
+
 ## 8. Current Implementation Scope
 
 | Component or Feature | Current status |
@@ -202,10 +225,11 @@ CPT UI and ACF provide the content types, taxonomy and custom fields used by the
 | Course Group taxonomy | Configured |
 | ACF academic field groups | Configured |
 | Subject Offering model | Implemented |
+| Multiple Subject Offering selections on resources | Configured |
 | Academic frontend | Implemented |
 | Study Materials | Implemented |
 | Question Papers | Implemented |
-| Contributor Access Control | Implemented |
+| Contributor Access Control (v1.1.0) | Implemented with Subject Offering compatibility limitations |
 | Administrative Review Queue | Implemented |
 | Static timetable display | Implemented |
 | Dynamic timetable management | Not implemented |
@@ -232,10 +256,11 @@ The VaraStudy architecture follows these principles:
 1. Separate frontend presentation from access-control logic.
 2. Maintain independent theme and plugin repositories.
 3. Reuse academic records through the Subject Offering model.
-4. Use server-side permission checks for access restrictions.
-5. Keep external WordPress dependencies clearly identified.
-6. Avoid claiming features that have not been implemented.
-7. Maintain the platform as a modular and adaptable WordPress solution.
+4. Retain both direct Subject and Subject Offering relationships on resources.
+5. Use server-side permission checks for access restrictions.
+6. Keep external WordPress dependencies clearly identified.
+7. Avoid claiming features that have not been implemented.
+8. Maintain the platform as a modular and adaptable WordPress solution.
 
 ## 11. Project Repositories
 
