@@ -1,3 +1,4 @@
+
 # VaraStudy Academic Data Model
 
 ## 1. Purpose
@@ -63,7 +64,7 @@ A Subject Offering represents a specific academic offering of a Subject.
 
 | Field name | Field type | Configuration |
 |---|---|---|
-| `subject` | Post Object | References the `subjects` post type. |
+| `subject` | Post Object | References one post from the `subjects` post type. |
 | `course_group` | Taxonomy | References the `course_group` taxonomy; saves and loads terms; returns term ID. |
 | `semester` | Select | Provides semester values from 1 to 6. |
 
@@ -104,7 +105,7 @@ Study Materials stores learning resources associated with academic subjects and 
 | Field name | Field type | Purpose |
 |---|---|---|
 | `subject` | Post Object | References the associated Subject. |
-| `subject_offering` | Post Object | References the specific Subject Offering. |
+| `subject_offering` | Post Object | References one or more applicable Subject Offering records. |
 | `resource_category` | Select | Classifies the resource as theory, lab or skill. |
 | `theory_resource_type` | Select | Identifies the theory resource type. |
 | `lab_resource_type` | Select | Identifies the laboratory resource type. |
@@ -116,21 +117,26 @@ Study Materials stores learning resources associated with academic subjects and 
 | `quick_revision` | Textarea | Stores quick revision content. |
 | `practice_questions` | Textarea | Stores practice questions. |
 
+The `subject_offering` Post Object field is configured to allow multiple selections and returns post IDs.
+
 ### Resource Categories
 
 **Theory**
+
 - `notes`
 - `lesson_notes`
 - `pdf`
 - `other`
 
 **Lab**
+
 - `lab_manual`
 - `viva`
 - `practical`
 - `other`
 
 **Skill**
+
 - `notes`
 - `lesson_notes`
 - `practical`
@@ -150,17 +156,19 @@ Question Papers stores examination papers associated with academic subjects and 
 | Field name | Field type | Purpose |
 |---|---|---|
 | `subject` | Post Object | References the associated Subject. |
-| `subject_offering` | Post Object | References the specific Subject Offering. |
+| `subject_offering` | Post Object | References one or more applicable Subject Offering records. |
 | `exam_type` | Select | Identifies the examination type. |
 | `question_paper_pdf` | File | Stores or references the question paper PDF. |
 | `academic_year` | Text | Stores the academic year. |
+
+The `subject_offering` Post Object field is configured to allow multiple selections and returns post IDs.
 
 ### Examination Types
 
 - `mid_semester`
 - `semester_end`
 
-Question Papers does not maintain an independent Semester field. Its academic semester context is obtained through the associated Subject Offering.
+Question Papers does not maintain an independent Semester field. Its academic semester context is obtained through the associated Subject Offering records.
 
 ## 8. Subject and Subject Offering Relationships
 
@@ -177,13 +185,17 @@ Identifies the academic subject to which the resource belongs.
 
 **Subject Offering relationship**
 
-Identifies the particular academic context in which the resource is used, including its Course Group and Semester.
+Identifies the specific academic contexts in which the resource is used, including their Course Groups and Semesters.
 
-The two relationships must remain consistent.
+Both relationships must remain consistent.
 
-The Subject selected directly on a resource must match the Subject referenced by its selected Subject Offering.
+The Subject selected directly on a resource must match the Subject referenced by every selected Subject Offering.
 
-This consistency is important for correct academic organisation, frontend navigation and contributor access validation.
+For example, if a resource selects two Subject Offerings, both offerings must reference the same Subject selected in the resource's direct `subject` field.
+
+The multiple-selection configuration allows one resource to be associated with more than one applicable academic offering without removing the direct Subject relationship.
+
+This consistency is important for correct academic organisation, frontend navigation and future contributor access validation.
 
 ## 9. Semester as the Source of Truth
 
@@ -197,7 +209,9 @@ The platform does not use separate Semester fields on:
 
 The Subject Offering is the authoritative source for determining the Course Group and Semester associated with a resource.
 
-This avoids duplicated academic values and reduces the possibility of conflicting semester information.
+When a resource references multiple Subject Offerings, each selected offering provides its own Course Group and Semester context.
+
+This avoids duplicating academic values directly on resource records.
 
 ## 10. Academic Data Relationships
 
@@ -217,17 +231,19 @@ Course Group (Taxonomy)
           +------ Study Materials
           |          |
           |          +------ subject
-          |          +------ subject_offering
+          |          +------ subject_offering (multiple)
           |
           +------ Question Papers
                      |
                      +------ subject
-                     +------ subject_offering
+                     +------ subject_offering (multiple)
 ```
 
 A Subject can be referenced by multiple Subject Offerings.
 
-Each Study Material and Question Paper references both a Subject and a Subject Offering.
+Each Study Material and Question Paper retains both a direct Subject relationship and one or more Subject Offering relationships.
+
+The direct Subject relationship and every selected Subject Offering must refer to the same Subject.
 
 ## 11. Frontend Usage
 
@@ -249,7 +265,11 @@ The academic structure provides the information needed to determine whether a co
 
 The plugin also provides an administrative Review Queue for reviewing submitted content.
 
-Subject Offering-based contributor scope validation is part of the planned next plugin update; the current plugin version must not be assumed to implement the complete updated model.
+The current plugin version, v1.1.0, still contains assumptions from the earlier Subject and Semester-based structure. Complete contributor scope validation through the current Subject Offering relationships has not yet been implemented.
+
+The planned compatibility update must account for multiple Subject Offering selections and verify that the direct Subject relationship matches every selected offering.
+
+The current plugin version must not be assumed to enforce the complete updated academic model.
 
 ## 13. Timetable
 
@@ -281,9 +301,10 @@ The VaraStudy academic data model follows these principles:
 2. Represent academic context through Subject Offerings.
 3. Use Course Group and Semester information from Subject Offering.
 4. Retain both Subject and Subject Offering relationships on Study Materials and Question Papers.
-5. Ensure the Subject and Subject Offering selected on a resource are consistent.
-6. Keep academic data organisation separate from frontend presentation.
-7. Use the same academic relationships across the theme and access-control components.
+5. Allow resources to reference multiple applicable Subject Offerings.
+6. Ensure the direct Subject and every selected Subject Offering on a resource are consistent.
+7. Keep academic data organisation separate from frontend presentation.
+8. Align contributor access validation with the academic relationships when the plugin compatibility update is implemented.
 
 ---
 
