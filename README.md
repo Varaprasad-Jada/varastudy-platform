@@ -37,6 +37,55 @@ Key capabilities include:
 
 Repository: [VaraStudy Vault Access Control](https://github.com/Varaprasad-Jada/varastudy-vault-access-control)
 
+## Academic Structure and Features
+
+### Subject Offering Network
+
+VaraStudy uses a Subject Offering model to connect reusable subject records with specific academic contexts.
+
+A subject can be associated with multiple course groups and semesters through separate offerings, avoiding unnecessary duplicate subject records.
+
+Each offering provides the academic context for its associated study materials and question papers.
+
+This structure supports:
+
+- Reusing a subject across different courses or semesters.
+- Maintaining separate academic offerings for the same subject.
+- Associating learning resources with the correct offering.
+- Retrieving resources using their academic context.
+
+### Timetable
+
+VaraStudy includes a timetable display built using HTML and CSS within a WordPress page.
+
+The current implementation provides a static timetable layout. It is not a dynamic timetable management system.
+
+Changes to the schedule require manual updates to the page content or code.
+
+### Announcements
+
+An announcements feature is planned for a future release. It is not currently implemented.
+
+## Feature Implementation Status
+
+| Feature | Status |
+|---|---|
+| Course and semester organisation | Implemented |
+| Subject management | Implemented |
+| Subject Offering Network | Implemented |
+| Study Materials | Implemented |
+| Question Papers | Implemented |
+| Contributor Access Control | Implemented |
+| Administrative Review Queue | Implemented |
+| Timetable display (static HTML/CSS) | Implemented |
+| Announcements | Planned |
+
+## Current Platform Scope
+
+VaraStudy currently focuses on academic resource organisation, subject offerings, timetable presentation and controlled contributor submissions.
+
+It is not a complete college ERP or a dynamic timetable scheduling system.
+
 ## How the Platform Works
 
 1. Administrators configure the academic structure.
