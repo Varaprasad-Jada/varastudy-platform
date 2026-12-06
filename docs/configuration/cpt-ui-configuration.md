@@ -151,19 +151,30 @@ Course Groups represent academic programmes or course categories. They provide a
 
 ## 4. Academic content relationships
 
-The intended academic structure is:
+The academic structure is based on Subject Offerings.
 
-**Course Group → Subject Offering → Subject → Resources**
+- Each Subject Offering references one Subject.
+- Each Subject Offering is associated with one Course Group.
+- Each Subject Offering stores the Semester for that Subject within that Course Group.
+- Study Materials and Question Papers each retain a direct Subject relationship.
+- Both resource types also support one or more Subject Offering relationships.
 
-A Subject Offering identifies the course group and semester in which a subject is offered.
+The relationship structure is:
 
-Study Materials and Question Papers retain both:
-- A direct Subject relationship.
-- A Subject Offering relationship.
+**Course Group → Subject Offering → Subject**
 
-These relationships serve different purposes. The direct Subject relationship identifies the subject, while the Subject Offering provides its academic context.
+**Study Materials / Question Papers → Subject + Subject Offering(s)**
 
-The linked Subject and Subject Offering should refer to the same subject. This consistency must be validated by the application and access-control logic.
+These relationships serve different purposes:
+
+- Course Group classifies the academic programme.
+- Subject Offering connects a Subject to a Course Group and Semester.
+- Subject identifies the reusable academic subject.
+- Study Materials and Question Papers store learning and examination resources.
+
+The Subject selected directly on a resource must match the Subject referenced by every selected Subject Offering.
+
+This consistency should be validated by the application and access-control logic rather than relying only on editor selections.
 
 ## 5. Configuration verification
 
