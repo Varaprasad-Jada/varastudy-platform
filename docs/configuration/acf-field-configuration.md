@@ -177,23 +177,32 @@ The field supports multiple Subject Offering selections, matching the relationsh
 
 ## 6. Academic relationship model
 
-The academic relationships are structured as follows:
+The academic relationships are structured around Subject Offerings.
 
-**Course Group → Subject Offering → Subject → Academic Resources**
+- A Subject Offering references one Subject.
+- A Subject Offering is associated with one Course Group.
+- A Subject Offering stores the Semester for that Subject within that Course Group.
+- Study Materials and Question Papers each retain a direct Subject relationship.
+- Both resource types also support one or more Subject Offering relationships.
+
+The relationship structure is:
+
+**Course Group → Subject Offering → Subject**
+
+**Study Materials / Question Papers → Subject + Subject Offering(s)**
 
 The relationships have distinct responsibilities:
 
 - Course Group classifies the academic programme.
 - Subject Offering connects a Subject to a Course Group and Semester.
-- Subject identifies the academic subject.
+- Subject identifies the reusable academic subject.
 - Study Materials and Question Papers store learning and examination resources.
 
 Both resource types retain the direct `subject` field and the `subject_offering` field.
 
-The linked Subject and Subject Offering must be consistent. A resource should not be associated with an offering belonging to a different Subject.
+The linked Subject and every selected Subject Offering must be consistent. A resource must not be associated with an offering belonging to a different Subject.
 
 The application and Access Control plugin should validate this relationship rather than relying only on editor selections.
-
 ## 7. Important configuration rules
 
 1. Do not add a duplicate Semester field to Subject Details.
