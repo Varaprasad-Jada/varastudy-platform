@@ -1,14 +1,14 @@
 # VaraStudy Vault Platform Roadmap
 
-This document tracks planned improvements and future development areas for VaraStudy Vault.
+This document tracks the current implementation status and planned improvements for VaraStudy Platform.
 
-The roadmap distinguishes existing functionality from planned enhancements. A planned item should not be considered implemented until it has been developed and tested.
+The roadmap distinguishes existing functionality from future enhancements. A planned item must not be considered implemented until it has been developed and tested.
 
 ## 1. Current Platform Status
 
-The following components are currently implemented:
+The following components and features are part of the current platform implementation.
 
-| Component | Status |
+| Component or Feature | Status |
 |---|---|
 | Course Groups | Implemented |
 | Semesters through Subject Offerings | Implemented |
@@ -16,34 +16,50 @@ The following components are currently implemented:
 | Subject Offering relationships | Implemented |
 | Study Materials | Implemented |
 | Question Papers | Implemented |
-| Contributor Access Control | Implemented |
+| Academic frontend | Implemented |
+| Contributor Access Control (v1.1.0) | Implemented with Subject Offering compatibility limitations |
 | Administrative Review Queue | Implemented |
+| Request Changes workflow | Implemented |
 | Static timetable page | Implemented |
 | Dynamic timetable management | Not implemented |
 | Announcements module | Planned |
+| Full Subject Offering-based contributor scope enforcement | Planned |
 | Dedicated Reviewer role | Planned |
+
+### Current Access Control Limitation
+
+VaraStudy Vault Access Control v1.1.0 provides contributor restrictions, administrative review, and server-side authorization checks, including supported REST API operations.
+
+However, its current contributor scope logic still contains assumptions from the earlier Semester-based academic structure.
+
+The platform now uses Subject Offerings to connect Subjects with Course Groups and Semesters. Full contributor scope validation against these relationships has not yet been implemented in the current plugin version.
+
+This compatibility work is a priority for the next major plugin update.
 
 ## 2. Access Control Plugin — Planned Improvements
 
-The next major plugin update will focus on compatibility with the Subject Offering academic model, reviewer permissions, and stronger workflow controls.
+The next major Access Control plugin update will focus on Subject Offering compatibility, a dedicated Reviewer role, and improvements to the existing review workflow.
 
 ### 2.1 Subject Offering Compatibility
 
 **Priority: High**
 
-The current v1.1.0 access-control implementation still contains assumptions based on the older Subject Semester model and direct resource Semester fields.
+The current v1.1.0 implementation still contains assumptions based on the older Subject Semester model and direct resource Semester fields.
 
-The planned update will align contributor scope validation with Subject Offerings.
+The planned update will align contributor scope validation with the current Subject Offering academic model.
 
 Planned work:
 
-- Resolve Course Group and Semester through the linked Subject Offering.
-- Validate contributor assignments against the selected Subject Offering.
+- Resolve Course Group and Semester through linked Subject Offering records.
+- Validate contributor assignments against the selected Subject Offerings.
 - Validate Study Material and Question Paper relationships.
-- Ensure the resource's selected Subject matches the Subject connected to its Subject Offering.
-- Preserve both the Subject and Subject Offering relationships on resources.
-- Apply consistent validation in the WordPress admin interface, save operations, permissions, and supported REST API operations.
+- Ensure each resource's selected Subject matches the Subject connected to every selected Subject Offering.
+- Preserve both the direct Subject and Subject Offering relationships on resources.
+- Apply consistent validation in the WordPress administration interface, save operations, permission checks, and supported REST API operations.
 - Prevent unauthorized access through direct requests or manipulated submission data.
+- Ensure contributors cannot bypass academic scope restrictions through crafted requests or modified resource relationships.
+
+The migration must preserve existing academic records, contributor assignments, and supported plugin settings.
 
 ### 2.2 Dedicated Reviewer Role
 
@@ -58,9 +74,11 @@ Planned capabilities:
 - Reviewers can approve submissions.
 - Reviewers can request changes with review notes.
 - Reviewers cannot manage contributors, users, plugin settings, themes, or general site administration.
-- Administrators retain full control.
+- Administrators retain full control over the platform and review workflow.
 
-Reviewer access must be enforced through server-side capability and scope checks, not merely by hiding interface elements.
+Reviewer access must be enforced through server-side capability and scope checks, not merely by hiding administrative interface elements.
+
+The Reviewer role will be part of the existing Access Control plugin, not a separate plugin.
 
 ### 2.3 Review Accountability
 
@@ -70,61 +88,82 @@ Improve review history and accountability.
 
 Potential improvements:
 
-- Record the reviewer or administrator responsible for an action.
+- Record the Reviewer or Administrator responsible for each review action.
 - Record the review action and timestamp.
 - Preserve review notes and change-request history.
-- Handle cases where multiple reviewers attempt to process the same submission.
+- Track the review history of individual submissions.
+- Handle cases where multiple Reviewers attempt to process the same submission.
 
 ### 2.4 Workflow Safeguards
 
 **Priority: Medium**
 
-Improve the reliability of the submission lifecycle.
+Strengthen the existing submission lifecycle while preserving current workflow behaviour.
 
-Planned areas:
+Current behaviours that must be preserved:
 
-- Ensure requested changes return content to Draft.
-- Ensure revised submissions can re-enter the review queue.
-- Prevent contributors from editing approved or trashed content through normal contributor permissions.
+- Request Changes returns content to Draft.
+- Eligible revised submissions can re-enter the review queue.
+- Contributors cannot edit approved or trashed content through normal contributor permissions.
+- Administrators retain their existing administrative control.
+- Moving an item to Trash remains distinct from requesting changes.
+
+Planned improvements:
+
 - Prevent unauthorized or repeated review actions.
 - Ensure trashed content is excluded from normal review operations.
+- Handle conflicting review actions safely when multiple Reviewers are introduced.
+- Maintain consistent workflow state transitions.
+- Ensure contributor and Reviewer permissions remain separate.
 
-### 2.5 Assignment Management
+### 2.5 Reviewer Assignment and Assignment Management
 
 **Priority: Medium**
 
-Improve administration of Reviewer and Contributor assignments.
+Introduce Reviewer assignment management and improve the reliability of existing Contributor and future Reviewer assignments.
 
 Planned areas:
 
-- Assign and remove Course Groups.
+- Allow administrators to assign and remove Course Groups for Reviewers.
+- Ensure Reviewers can access only their assigned Course Groups.
 - Apply assignment changes immediately.
-- Ensure inactive or suspended accounts lose the relevant access.
-- Preserve existing assignments during plugin updates and configuration changes.
+- Ensure inactive or suspended accounts lose their relevant access.
+- Preserve existing Contributor assignments during plugin updates and configuration changes.
+- Preserve Reviewer assignments and review history during supported upgrades.
 
 ### 2.6 Notifications
 
 **Priority: Later**
 
-Potential notification improvements:
+Improve communication between administrators, Reviewers, and contributors.
+
+Potential improvements:
 
 - Notify contributors when content is approved.
 - Notify contributors when changes are requested.
 - Include review notes in change-request notifications.
-- Optionally notify administrators when new submissions arrive.
+- Optionally notify administrators or assigned Reviewers when new submissions arrive.
+- Avoid unnecessary duplicate notifications for repeated review actions.
 
 ### 2.7 Compatibility and Security Testing
 
-Every major access-control update should include tests for:
+Every major Access Control update should include tests for:
 
 - Contributor access to assigned and unassigned Course Groups.
+- Contributor access to assigned and unassigned Semesters through Subject Offerings.
 - Reviewer access to assigned and unassigned Course Groups.
-- Direct admin URLs and REST API requests.
+- Direct administrative URLs and supported REST API requests.
 - Invalid or mismatched Subject and Subject Offering relationships.
+- Multiple Subject Offering selections on resources.
 - Unauthorized edits and crafted submission requests.
+- Contributor ownership and editing restrictions.
 - Administrator permissions.
+- Approval, Request Changes, and Trash workflow behaviour.
 - Existing file-protection functionality.
+- Configuration migration and preservation of existing assignments.
 - Supported WordPress and PHP versions.
+
+Security-sensitive functionality must be tested before release.
 
 ## 3. Theme — Planned Improvements
 
@@ -141,8 +180,9 @@ Planned work:
    - Subject
    - Study Materials and Question Papers
 5. Test breadcrumb navigation for Subject, Study Material, and Question Paper pages.
+6. Verify that the existing Subject Offering navigation continues to work after these changes.
 
-These improvements are intended to preserve compatibility with the updated academic data model.
+These improvements are intended to align the remaining theme fallback and filtering logic with the current academic data model.
 
 ## 4. Future Platform Enhancements
 
@@ -158,6 +198,9 @@ A future dynamic timetable module could support:
 - Course Group and Semester associations.
 - Day and period scheduling.
 - Easier timetable updates without manually editing page markup.
+- A student-facing timetable generated from stored timetable records.
+
+This would be a separate enhancement to the existing static timetable presentation.
 
 ### 4.2 Announcements Module
 
@@ -167,6 +210,7 @@ A future announcements module could provide:
 - Course Group-specific announcements.
 - Semester-specific announcements where required.
 - Student-facing announcement listings.
+- A structured way to manage academic notices through WordPress.
 
 ## 5. Development Principles
 
@@ -178,7 +222,9 @@ Future development should follow these principles:
 4. Avoid unnecessary duplication of academic records.
 5. Preserve existing configuration and assignments during upgrades.
 6. Test security-sensitive functionality before release.
-7. Document implemented features separately from planned features.
+7. Maintain backward compatibility where practical.
+8. Document implemented features separately from planned features.
+9. Avoid introducing features that expand the platform beyond its intended academic resource and contributor-management scope without a clear requirement.
 
 ## 6. Roadmap Maintenance
 
@@ -190,5 +236,12 @@ When a feature is completed and tested:
 - Move relevant implementation details into the appropriate architecture, configuration, or workflow documentation.
 - Remove or revise the corresponding planned item.
 - Record important release-specific changes.
+- Verify that the roadmap remains consistent with the actual theme, plugin, and academic data model.
 
-The roadmap describes development intentions, not guarantees or release dates.
+The roadmap describes development intentions, not guaranteed features or release dates.
+
+---
+
+**Project:** VaraStudy Platform  
+**Document:** Development Roadmap  
+**Category:** Development
