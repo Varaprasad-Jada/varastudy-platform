@@ -10,7 +10,7 @@ VaraStudy consists of three main parts:
 2. VaraStudy Vault Theme.
 3. VaraStudy Vault Access Control Plugin.
 
-The theme and plugin are maintained as independent components. CPT UI and ACF provide the academic content structure used by the platform.
+The theme and plugin are maintained as independent components. CPT UI and Advanced Custom Fields (ACF) provide the academic content structure used by the platform.
 
 ## 2. Requirements
 
@@ -29,13 +29,13 @@ Check the individual component repositories for updated requirements and compati
 
 ### Reference environment
 
-The supplied VaraStudy site configuration was captured with:
+The supplied VaraStudy site configuration was captured with the following environment:
 
 | Component | Version / Environment |
 |---|---|
 | WordPress | 7.1.5 |
 | PHP | 8.4.28 |
-| MySQL | 11.8.10 |
+| Database server | 11.8.10 (reported version; verify the database product) |
 | Advanced Custom Fields PRO | 6.8.7 |
 | Custom Post Type UI | 1.19.3 |
 | Web server | Apache |
@@ -54,9 +54,9 @@ Follow this order:
 6. Install and activate the VaraStudy Vault theme.
 7. Configure frontend pages and navigation.
 8. Install the Access Control plugin.
-9. Complete the supported Access Control configuration and security testing before enabling contributor accounts.
+9. Review the plugin's compatibility limitations and complete the required security testing before enabling contributor accounts for production use.
 
-**Important:** Access Control v1.1.0 does not yet implement the complete Subject Offering-based scope model. See Section 11 before enabling contributors.
+**Important:** Access Control v1.1.0 does not yet implement the complete Subject Offering-based scope model. See Sections 10 and 11 before enabling contributors.
 
 ## 4. Install WordPress
 
@@ -129,7 +129,7 @@ The other listed post types support:
 - Editor
 - Featured Image
 
-Use the supplied CPT UI configuration as the reference for labels, rewrite settings, menu icons and other registration options.
+Use the supplied CPT UI configuration as the reference for labels, rewrite settings, menu icons, and other registration options.
 
 ### 6.2 Course Group Taxonomy
 
@@ -160,7 +160,7 @@ Create the required Course Group terms, for example:
 - B.Com Computer Applications
 - B.Com General
 
-Do not assume that registering a post type automatically creates its taxonomy terms.
+Registering a post type does not automatically create its taxonomy terms.
 
 ## 7. Configure ACF Field Groups
 
@@ -266,14 +266,14 @@ Exam Type values:
 
 The following rules are part of the VaraStudy data model:
 
-1. Subject Offering references one Subject.
-2. Subject Offering stores its Course Group and Semester.
-3. Study Materials retain both `subject` and `subject_offering`.
-4. Question Papers retain both `subject` and `subject_offering`.
-5. The Subject selected directly on a resource must match the Subject connected through its Subject Offering.
+1. Each Subject Offering references one Subject.
+2. Each Subject Offering stores its Course Group and Semester.
+3. Study Materials retain both `subject` and `subject_offering` relationships.
+4. Question Papers retain both `subject` and `subject_offering` relationships.
+5. The Subject selected directly on a resource must match the Subject connected through every selected Subject Offering.
 6. Semester is maintained on Subject Offering, not duplicated on Subject or resource records.
 
-Do not remove either resource relationship.
+Both resource relationships serve distinct purposes. Do not remove either relationship.
 
 ## 8. Create Academic Records
 
@@ -286,7 +286,7 @@ After configuring CPT UI and ACF, create academic records in this order:
 5. Assign its Course Group.
 6. Set its Semester.
 7. Create Study Materials and Question Papers.
-8. Link each resource to its Subject and corresponding Subject Offering.
+8. Link each resource to its Subject and corresponding Subject Offering records.
 
 ### Example
 
@@ -313,6 +313,8 @@ Question Paper:
 
 The same Subject can be reused in another Course Group or Semester by creating another Subject Offering.
 
+A resource may reference multiple Subject Offerings, provided that the Subject connected to every selected offering matches the resource's directly selected Subject.
+
 ## 9. Install VaraStudy Vault Theme
 
 Repository:
@@ -333,15 +335,11 @@ After activation:
 - Create and assign the required navigation menus.
 - Configure the necessary WordPress pages.
 - Check the academic frontend.
-- Verify Course Group, Semester and Subject navigation.
+- Verify Course Group, Semester, and Subject navigation.
 - Verify Study Materials and Question Papers pages.
-- Test breadcrumbs, filters and pagination.
+- Test breadcrumbs, filters, and pagination.
 
-The theme does not register the academic post types, taxonomy or ACF fields. These must be configured separately.
-
-Repository:
-
-https://github.com/Varaprasad-Jada/varastudy-vault
+The theme does not register the academic post types, taxonomy, or ACF fields. These must be configured separately.
 
 ## 10. Install VaraStudy Vault Access Control
 
@@ -358,7 +356,7 @@ Installation:
 
 The plugin is independent of the VaraStudy Vault theme.
 
-### Settings available in v1.1.0
+### 10.1 Settings available in v1.1.0
 
 Open:
 
@@ -377,39 +375,56 @@ The current Settings page provides:
 | Resources with their own semester | Selects resource types expected to store a Semester value directly. |
 | Protect uploaded files | Optional non-image upload protection for supported Apache and LiteSpeed environments. |
 
-A fresh plugin installation starts unconfigured. Existing installations with the previous contributor role retain the plugin's legacy configuration when settings are first initialized.
+A fresh plugin installation displays a setup notice when the required configuration has not been completed.
 
-### Current compatibility limitation
+### 10.2 Current compatibility limitation
 
-The v1.1.0 plugin expects the Semester value on the Subject, or on selected resource types.
+The v1.1.0 plugin still contains logic based on the earlier Subject-Semester model.
+
+Its current scope logic expects Semester information on the Subject, or directly on selected resource types.
 
 The current VaraStudy academic model stores Semester on Subject Offering instead.
 
-Therefore, the current Settings fields cannot fully represent the updated Subject Offering-based scope model.
+Therefore, the v1.1.0 Settings fields cannot fully represent the updated Subject Offering-based scope model.
 
-Do not treat a successful plugin installation or Settings save as proof that contributor Course Group and Semester restrictions correctly enforce the current academic structure.
+A successful plugin installation or Settings save does not prove that contributor Course Group and Semester restrictions correctly enforce the current academic relationships.
 
-Complete Subject Offering-based scope validation is planned for a future plugin update.
+Full Subject Offering-based scope validation is planned for a future plugin update.
 
-Until that compatibility work and its security tests are complete, do not rely on v1.1.0 as the enforcement layer for the updated Subject Offering model.
+Until that compatibility work and its security tests are complete, do not rely on v1.1.0 as the enforcement layer for the updated Subject Offering model in production.
 
 ## 11. Contributor and Review Workflow
 
-After the compatible Access Control implementation is available:
+### 11.1 Current v1.1.0 workflow
+
+The current plugin provides administrator-managed contributor access and a Review Queue.
+
+Implemented workflow capabilities include:
+
+- Administrators manage contributor assignments.
+- Contributors submit content through the configured content types.
+- Submissions can enter the administrative Review Queue.
+- Administrators can approve submissions.
+- Administrators can request changes with a review note.
+- Request Changes returns the content to Draft.
+- Contributors cannot normally edit approved or trashed content.
+
+The current v1.1.0 contributor scope implementation has the Subject Offering compatibility limitation described in Section 10.
+
+### 11.2 Planned workflow improvements
+
+After Subject Offering compatibility is implemented and tested, the intended workflow is:
 
 1. An administrator configures the plugin.
-2. An administrator creates or identifies contributor accounts.
-3. The administrator assigns permitted Course Groups and Semesters.
-4. Contributors submit content within their assigned scope.
-5. Submissions enter the Review Queue.
-6. An administrator reviews each submission.
-7. The administrator approves the submission or requests changes.
-8. A submission requiring changes returns to Draft with a review note.
-9. Approved content can be published.
+2. An administrator assigns permitted Course Groups and Semesters through the supported academic relationships.
+3. Contributors submit content within their assigned scope.
+4. Submissions enter the Review Queue.
+5. An authorized reviewer reviews each submission.
+6. The reviewer approves the submission or requests changes.
+7. A submission requiring changes returns to Draft with a review note.
+8. Approved content can be published.
 
-The current v1.1.0 release provides administrator-managed review.
-
-A dedicated Reviewer role with assigned Course Group restrictions is planned for a future update. It is not currently available.
+A dedicated Reviewer role with assigned Course Group restrictions is planned for a future update. It is not currently available in v1.1.0.
 
 ## 12. Timetable
 
@@ -440,7 +455,7 @@ Changes to the displayed schedule require manual updates to the page content or 
 - [ ] Semester values are configured on Subject Offerings.
 - [ ] Study Materials reference both Subject and Subject Offering.
 - [ ] Question Papers reference both Subject and Subject Offering.
-- [ ] Resource Subject and Offering Subject are consistent.
+- [ ] Resource Subject and every selected Offering's Subject are consistent.
 
 ### Theme
 
@@ -457,8 +472,8 @@ Changes to the displayed schedule require manual updates to the page content or 
 ### Access Control
 
 - [ ] Plugin activates successfully.
-- [ ] Current compatibility limitations are understood.
-- [ ] Subject Offering-based scope migration is completed before production contributor access.
+- [ ] Current v1.1.0 compatibility limitations are understood.
+- [ ] Subject Offering-based scope compatibility is implemented before relying on the plugin for production contributor restrictions.
 - [ ] Contributor permissions are tested through the administration interface.
 - [ ] Direct URL and REST API access restrictions are tested.
 - [ ] Review Queue workflow is tested.
@@ -469,15 +484,15 @@ Changes to the displayed schedule require manual updates to the page content or 
 
 For a production installation:
 
-- Keep WordPress, themes and plugins updated.
+- Keep WordPress, themes, and plugins updated.
 - Maintain regular database and file backups.
 - Use HTTPS.
 - Restrict administrator access.
 - Test updates in a staging environment where possible.
 - Verify contributor permissions after configuration changes.
-- Monitor compatibility between WordPress, CPT UI, ACF, the theme and the plugin.
+- Monitor compatibility between WordPress, CPT UI, ACF, the theme, and the plugin.
 
-Self-hosting does not eliminate hosting, configuration, backup, security or maintenance responsibilities.
+Self-hosting does not eliminate hosting, configuration, backup, security, or maintenance responsibilities.
 
 ## 15. Related Documentation
 
